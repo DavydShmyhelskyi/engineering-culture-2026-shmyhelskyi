@@ -39,3 +39,4 @@ make lint
 
 - `PATCH /items/{id}`: змінити title, description або status
 - `DELETE /items/{id}`: прибрати помилково створений запис
+- `GET /items?status=done&sort=-created_at`: фільтр за статусом і сортування за датою
