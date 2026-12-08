@@ -37,4 +37,5 @@ make lint
 
 ## API
 
+- `PATCH /items/{id}`: змінити title, description або status
 - `DELETE /items/{id}`: прибрати помилково створений запис
