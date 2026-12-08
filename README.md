@@ -40,3 +40,9 @@ make lint
 - `PATCH /items/{id}`: змінити title, description або status
 - `DELETE /items/{id}`: прибрати помилково створений запис
 - `GET /items?status=done&sort=-created_at`: фільтр за статусом і сортування за датою
+
+## Приклад запиту
+
+```bash
+curl -X POST http://127.0.0.1:8000/items -H "Content-Type: application/json" -d "{\"title\": \"Ключі\"}"
+```
