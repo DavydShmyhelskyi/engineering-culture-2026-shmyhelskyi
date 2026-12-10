@@ -1,3 +1,5 @@
+[![CI](https://github.com/DavydShmyhelskyi/engineering-culture-2026-shmyhelskyi/actions/workflows/ci.yml/badge.svg)](https://github.com/DavydShmyhelskyi/engineering-culture-2026-shmyhelskyi/actions/workflows/ci.yml)
+
 # Бюро знахідок
 
 Невеликий веб-сервіс для обліку знайдених речей. Той, хто знайшов річ, заводить запис із назвою та описом. Той, хто загубив, переглядає список. Статус показує, що з річчю: `new` (щойно принесли), `in_progress` (шукаємо власника), `done` (віддали власнику). Усі дані вигадані.
