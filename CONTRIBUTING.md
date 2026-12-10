@@ -10,11 +10,11 @@
 
 ## Гілки
 
-Відгалужуюсь від `main`. Назва гілки: тип і суть, наприклад `feat/delete-item`, `docs/passport`, `chore/pr-template`. Злиті гілки видаляю.
+Відгалужуюсь від `main`. Назва гілки: тип і суть, наприклад `feat/delete-item`, `docs/passport`, `chore/pr-template`, `refactor/pricing`, `fix/item-title`. Префікс гілки збігається з типом коміту. Злиті гілки видаляю.
 
 ## Коміти
 
-Conventional Commits з типами `feat`, `fix`, `docs`, `test`, `chore`. Один коміт це одна завершена зміна, яку можна відкотити окремо.
+Conventional Commits з типами `feat`, `fix`, `docs`, `test`, `chore`, `refactor` (зміна коду без зміни поведінки), `revert` (відкат раніше злитого коміту). Один коміт це одна завершена зміна, яку можна відкотити окремо.
 
 ## Pull request
 
