@@ -41,3 +41,11 @@ docker logs $(docker ps -q --filter ancestor=ghcr.io/davydshmyhelskyi/engineerin
 
 У відповіді `/health` має бути версія попереднього релізу.
 docker run --rm -p 8000:8000 ghcr.io/davydshmyhelskyi/engineering-culture-2026-shmyhelskyi:v0.1.0
+
+## Логи та стан
+
+- Логи — JSON-рядки в stdout процесу (`make run > service.log 2>&1`), по
+  одному на запит: `grep '"level": "error"' service.log`.
+- Поточний стан: `curl -s http://127.0.0.1:8000/metrics` (лічильники
+  скидаються при перезапуску) і `python3 tools/healthcheck.py http://127.0.0.1:8000`.
+
