@@ -1,6 +1,14 @@
 """HTTP-шар сервісу: чотири ендпойнти і нічого зайвого."""
 
-from fastapi import FastAPI, HTTPException
+import json
+import logging
+import sys
+import time
+import uuid
+from collections import Counter, deque
+from datetime import datetime, timezone
+
+from fastapi import FastAPI, HTTPException, Request
 
 from app import __version__
 from app.config import settings
@@ -10,7 +18,87 @@ from app.summary import router as summary_router
 
 app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
 
-print(f"Стартує {settings.app_name}, оточення {settings.app_env}")
+logger = logging.getLogger("app")
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    _handler = logging.StreamHandler(sys.stdout)
+    _handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(_handler)
+    logger.propagate = False
+
+# Лічильники живуть у пам'яті процесу і скидаються при перезапуску.
+_counters = {"requests_total": 0, "errors_total": 0}
+_status_codes: Counter = Counter()
+_durations: deque = deque(maxlen=5000)
+
+
+def log_event(event: str, level: str = "info", **fields) -> None:
+    """Пише одну JSON-подію в stdout."""
+    record = {
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "level": level,
+        "event": event,
+        **fields,
+    }
+    logger.log(
+        getattr(logging, level.upper()),
+        json.dumps(record, ensure_ascii=False),
+    )
+
+
+def _record(
+    request: Request, request_id: str, status: int, start: float, error: str | None = None
+) -> None:
+    """Оновлює лічильники й пише подію request."""
+    duration_ms = round((time.perf_counter() - start) * 1000, 2)
+    _counters["requests_total"] += 1
+    if status >= 500:
+        _counters["errors_total"] += 1
+    _status_codes[str(status)] += 1
+    _durations.append(duration_ms)
+    level = "error" if status >= 500 else "warning" if status >= 400 else "info"
+    extra = {"error": error} if error else {}
+    log_event(
+        "request",
+        level,
+        request_id=request_id,
+        method=request.method,
+        path=request.url.path,
+        status=status,
+        duration_ms=duration_ms,
+        **extra,
+    )
+
+
+@app.middleware("http")
+async def observe(request: Request, call_next):
+    """Додає request_id, міряє час і пише структурований лог."""
+    request_id = uuid.uuid4().hex[:8]
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        _record(request, request_id, 500, start, type(exc).__name__)
+        raise
+    _record(request, request_id, response.status_code, start)
+    response.headers["X-Request-ID"] = request_id
+    return response
+
+
+@app.get("/metrics")
+def metrics() -> dict:
+    """Лічильники запитів з моменту старту процесу."""
+    ordered = sorted(_durations)
+    p95 = ordered[int(0.95 * (len(ordered) - 1))] if ordered else 0.0
+    return {
+        "requests_total": _counters["requests_total"],
+        "errors_total": _counters["errors_total"],
+        "status_codes": dict(_status_codes),
+        "duration_ms_p95": p95,
+    }
+
+
+log_event("service.start", app=settings.app_name, env=settings.app_env)
 app.include_router(summary_router)
 
 
@@ -35,7 +123,7 @@ def list_items(status: ItemStatus | None = None, sort: str = "created_at") -> li
 @app.post("/items", response_model=Item, status_code=201)
 def create_item(payload: ItemCreate) -> Item:
     item = storage.add(payload)
-    print(f"Створено запис {item.id}")
+    log_event("item.created", item_id=item.id)
     return item
 
 
