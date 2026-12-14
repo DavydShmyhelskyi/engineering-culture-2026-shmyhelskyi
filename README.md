@@ -42,3 +42,13 @@ make lint
 - `PATCH /items/{id}`: змінити title, description або status
 - `DELETE /items/{id}`: прибрати помилково створений запис
 - `GET /items?status=done&sort=-created_at`: фільтр за статусом і сортування за датою
+
+
+## Запуск з релізу
+
+```
+docker run --rm -p 8000:8000 ghcr.io/davydshmyhelskyi/engineering-culture-2026-shmyhelskyi:v0.1.0
+curl http://127.0.0.1:8000/health
+```
+
+На Mac з Apple Silicon додайте `--platform linux/amd64` одразу після `run`: образ збирається під `linux/amd64`.
