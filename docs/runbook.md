@@ -49,3 +49,24 @@ docker run --rm -p 8000:8000 ghcr.io/davydshmyhelskyi/engineering-culture-2026-s
 - Поточний стан: `curl -s http://127.0.0.1:8000/metrics` (лічильники
   скидаються при перезапуску) і `python3 tools/healthcheck.py http://127.0.0.1:8000`.
 
+## Сервіс віддає 500
+
+Як побачити, що сервіс почав віддавати 500, і що зробити першим.
+
+```bash
+curl -s http://127.0.0.1:8000/metrics
+grep '"status": 500' service.log | head -3
+grep -B2 -A8 Traceback service.log | tail -20
+```
+
+Перше, що робимо: знаходимо останню злиту зміну (`git log --oneline -5 main`) і відкочуємо її
+окремою гілкою через pull request: `git revert --no-edit <хеш>`. Прямий push у `main` заборонений.
+Після злиття перезапускаємо сервіс і перевіряємо його:
+
+```bash
+python3 tools/healthcheck.py http://127.0.0.1:8000
+python3 tools/load.py --seconds 120
+```
+
+У звіті скрипта не має бути рядка 500. Розбір аварії записуємо в `docs/postmortems/`.
+
