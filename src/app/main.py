@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Request
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
+from app.reports import router as reports_router
 from app.storage import storage
 from app.summary import router as summary_router
 
@@ -100,6 +101,7 @@ def metrics() -> dict:
 
 log_event("service.start", app=settings.app_name, env=settings.app_env)
 app.include_router(summary_router)
+app.include_router(reports_router)
 
 
 @app.get("/health")
