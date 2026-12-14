@@ -43,6 +43,9 @@ class RecentWindow:
             self._seen.append(count)
             return None
 
+        if not self._seen:
+            # Порожнє вікно: середнього ще немає, ділити на нуль не можна.
+            return None
         return round(sum(self._seen) / len(self._seen), 2)
 
 
