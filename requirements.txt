@@ -6,6 +6,8 @@ fastapi==0.168.1
 h11==0.16.0
 httptools==0.9.0
 idna==3.22
+jinja2==3.1.5
+MarkupSafe==3.0.4
 opentelemetry-api==1.46.1
 pydantic==2.14.4
 pydantic_core==2.50.5
